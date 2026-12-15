@@ -42,8 +42,8 @@ final class Access
         /**
          * Filter whether the current user skips the form.
          *
-         * @param bool $bypass  Whether to skip the form.
-         * @param int  $post_id Post ID.
+         * @param bool $bypass Whether to skip the form.
+         * @param int $post_id Post ID.
          */
         return (bool) apply_filters('hace_can_bypass', $bypass, $post_id);
     }
@@ -71,8 +71,8 @@ final class Access
     /**
      * Unlock a post for the current visitor.
      *
-     * @param int    $post_id Post ID.
-     * @param string $name    Visitor name to remember.
+     * @param int $post_id Post ID.
+     * @param string $name Visitor name to remember.
      */
     public function unlock(int $post_id, string $name = ''): void
     {
@@ -82,7 +82,7 @@ final class Access
          * Filter how long a post stays unlocked, in seconds.
          *
          * @param int $lifetime Seconds.
-         * @param int $post_id  Post ID.
+         * @param int $post_id Post ID.
          */
         $lifetime = (int) apply_filters('hace_cookie_lifetime', WEEK_IN_SECONDS, $post_id);
 
@@ -95,8 +95,8 @@ final class Access
         /**
          * Fires after a post is unlocked for the current visitor.
          *
-         * @param int    $post_id Post ID.
-         * @param string $name    Visitor name.
+         * @param int $post_id Post ID.
+         * @param string $name Visitor name.
          */
         do_action('hace_unlocked', $post_id, $name);
     }
@@ -104,8 +104,8 @@ final class Access
     /**
      * HMAC tying a value to a post, keyed with the site's auth salt.
      *
-     * @param int    $post_id Post ID.
-     * @param string $value   Value to sign.
+     * @param int $post_id Post ID.
+     * @param string $value Value to sign.
      */
     public function sign(int $post_id, string $value): string
     {
@@ -115,8 +115,8 @@ final class Access
     /**
      * Read a signed "value.signature" cookie and return the value if the signature checks out.
      *
-     * @param string $name    Cookie name.
-     * @param int    $post_id Post ID the value was signed for.
+     * @param string $name Cookie name.
+     * @param int $post_id Post ID the value was signed for.
      *
      * phpcs:disable SlevomatCodingStandard.Variables.DisallowSuperGlobalVariable.DisallowedSuperGlobalVariable
      */
@@ -147,8 +147,8 @@ final class Access
     /**
      * Build a signed cookie value for readSignedCookie().
      *
-     * @param int    $post_id Post ID.
-     * @param string $value   Value.
+     * @param int $post_id Post ID.
+     * @param string $value Value.
      */
     public function signedValue(int $post_id, string $value): string
     {
@@ -158,9 +158,9 @@ final class Access
     /**
      * Set an HttpOnly cookie and expose it for the rest of the current request.
      *
-     * @param string $name    Cookie name.
-     * @param string $value   Cookie value.
-     * @param int    $expires Unix timestamp.
+     * @param string $name Cookie name.
+     * @param string $value Cookie value.
+     * @param int $expires Unix timestamp.
      *
      * phpcs:disable SlevomatCodingStandard.Variables.DisallowSuperGlobalVariable.DisallowedSuperGlobalVariable
      */
@@ -199,14 +199,6 @@ final class Access
     }
 
     /**
-     * @param int $post_id Post ID.
-     */
-    private function readUnlockCookie(int $post_id): ?string
-    {
-        return $this->readSignedCookie(self::COOKIE_PREFIX . $post_id, $post_id);
-    }
-
-    /**
      * @param string $value Raw value.
      */
     private static function base64urlEncode(string $value): string
@@ -222,5 +214,13 @@ final class Access
         $decoded = base64_decode(strtr($value, '-_', '+/'), true);
 
         return $decoded === false ? null : $decoded;
+    }
+
+    /**
+     * @param int $post_id Post ID.
+     */
+    private function readUnlockCookie(int $post_id): ?string
+    {
+        return $this->readSignedCookie(self::COOKIE_PREFIX . $post_id, $post_id);
     }
 }

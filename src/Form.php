@@ -30,10 +30,10 @@ final class Form
     /**
      * Render the form for a gate.
      *
-     * @param int                  $post_id Post ID.
-     * @param string               $gate_id Gate id.
-     * @param array<string, mixed> $args    Render args (intro).
-     * @param Result|null          $result  Result to reflect (errors, next step). Defaults to the no-JS submission state.
+     * @param int $post_id Post ID.
+     * @param string $gate_id Gate id.
+     * @param array<string, mixed> $args Render args (intro).
+     * @param Result|null $result Result to reflect (errors, next step). Defaults to the no-JS submission state.
      */
     public function render(int $post_id, string $gate_id, array $args = [], ?Result $result = null): string
     {
@@ -42,10 +42,10 @@ final class Form
         /**
          * Filter the step shown when a gate first renders.
          *
-         * @param string $step    Step name. Default 'details'.
-         * @param int    $post_id Post ID.
+         * @param string $step Step name. Default 'details'.
+         * @param int $post_id Post ID.
          */
-        $step = ($result !== null && $result->step !== '')
+        $step = $result !== null && $result->step !== ''
             ? $result->step
             : (string) apply_filters('hace_initial_step', 'details', $post_id);
 
@@ -64,9 +64,9 @@ final class Form
         /**
          * Render a custom step. Return a string to use it.
          *
-         * @param string|null          $html Markup.
-         * @param array<string, mixed> $ctx  Template context.
-         * @param Form                 $form This renderer.
+         * @param string|null $html Markup.
+         * @param array<string, mixed> $ctx Template context.
+         * @param Form $form This renderer.
          */
         $html = apply_filters("hace_render_step_{$step}", null, $ctx, $this);
 
@@ -76,9 +76,9 @@ final class Form
     /**
      * Render a template with a context array.
      *
-     * @param string               $name     Template file name.
-     * @param array<string, mixed> $ctx      Context, available as $ctx inside the template.
-     * @param string               $base_dir Directory holding the default template.
+     * @param string $name Template file name.
+     * @param array<string, mixed> $ctx Context, available as $ctx inside the template.
+     * @param string $base_dir Directory holding the default template.
      */
     public function template(string $name, array $ctx, string $base_dir = ''): string
     {

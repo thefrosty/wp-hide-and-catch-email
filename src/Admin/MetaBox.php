@@ -87,11 +87,44 @@ final class MetaBox
     }
 
     /**
+     * Save the fields.
+     *
+     * @param int $post_id Post ID.
+     * @param WP_Post $post Post.
+     *
+     * phpcs:disable SlevomatCodingStandard.Variables.DisallowSuperGlobalVariable.DisallowedSuperGlobalVariable
+     */
+    public function save(int $post_id, WP_Post $post): void
+    {
+        if (
+            !isset($_POST['_hace_nonce'])
+            || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_hace_nonce'])), self::NONCE)
+            || wp_is_post_autosave($post_id)
+            || wp_is_post_revision($post_id)
+            || !current_user_can('edit_post', $post_id)
+        ) {
+            return;
+        }
+
+        $input = isset($_POST[self::FIELD]) && is_array($_POST[self::FIELD]) ? wp_unslash($_POST[self::FIELD]) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized per field below.
+
+        foreach ($this->plugin->settings->storedFields() as $id => $field) {
+            $value = $this->plugin->settings->sanitize($field, $input[$id] ?? '');
+
+            if ($value === '') {
+                delete_post_meta($post_id, $field['key']);
+            } else {
+                update_post_meta($post_id, $field['key'], $value);
+            }
+        }
+    }
+
+    /**
      * Render one field.
      *
-     * @param string               $id    Field id.
+     * @param string $id Field id.
      * @param array<string, mixed> $field Definition.
-     * @param string               $value Current value.
+     * @param string $value Current value.
      */
     private function renderField(string $id, array $field, string $value): void
     {
@@ -146,38 +179,5 @@ final class MetaBox
         }
 
         echo '</div>';
-    }
-
-    /**
-     * Save the fields.
-     *
-     * @param int     $post_id Post ID.
-     * @param WP_Post $post    Post.
-     *
-     * phpcs:disable SlevomatCodingStandard.Variables.DisallowSuperGlobalVariable.DisallowedSuperGlobalVariable
-     */
-    public function save(int $post_id, WP_Post $post): void
-    {
-        if (
-            !isset($_POST['_hace_nonce'])
-            || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_hace_nonce'])), self::NONCE)
-            || wp_is_post_autosave($post_id)
-            || wp_is_post_revision($post_id)
-            || !current_user_can('edit_post', $post_id)
-        ) {
-            return;
-        }
-
-        $input = isset($_POST[self::FIELD]) && is_array($_POST[self::FIELD]) ? wp_unslash($_POST[self::FIELD]) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized per field below.
-
-        foreach ($this->plugin->settings->storedFields() as $id => $field) {
-            $value = $this->plugin->settings->sanitize($field, $input[$id] ?? '');
-
-            if ($value === '') {
-                delete_post_meta($post_id, $field['key']);
-            } else {
-                update_post_meta($post_id, $field['key'], $value);
-            }
-        }
     }
 }

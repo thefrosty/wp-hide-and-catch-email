@@ -20,17 +20,17 @@ final class RateLimiter
     /**
      * Record an attempt. Returns false when the limit has been reached.
      *
-     * @param string $bucket  Attempt type, e.g. the form step.
-     * @param int    $post_id Post ID.
+     * @param string $bucket Attempt type, e.g. the form step.
+     * @param int $post_id Post ID.
      */
     public function hit(string $bucket, int $post_id): bool
     {
         /**
          * Filter the number of attempts allowed per hour. Return 0 to disable.
          *
-         * @param int    $limit   Attempts per hour.
-         * @param string $bucket  Attempt type.
-         * @param int    $post_id Post ID.
+         * @param int $limit Attempts per hour.
+         * @param string $bucket Attempt type.
+         * @param int $post_id Post ID.
          */
         $limit = (int) apply_filters('hace_rate_limit', 10, $bucket, $post_id);
 
