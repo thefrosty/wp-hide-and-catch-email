@@ -22,7 +22,7 @@ final class Mailer
     /**
      * Tell the site owner someone unlocked a post.
      *
-     * @param WP_Post              $post Post.
+     * @param WP_Post $post Post.
      * @param array<string, mixed> $data Submitted data.
      */
     public function notify(WP_Post $post, array $data): bool
@@ -30,9 +30,9 @@ final class Mailer
         /**
          * Filter who receives submission notifications.
          *
-         * @param string|string[]      $recipient Email address(es). Default: the site admin email.
-         * @param WP_Post              $post      Post.
-         * @param array<string, mixed> $data      Submitted data.
+         * @param string|string[] $recipient Email address(es). Default: the site admin email.
+         * @param WP_Post $post Post.
+         * @param array<string, mixed> $data Submitted data.
          */
         $to = apply_filters('hace_notification_recipient', (string) get_option('admin_email'), $post, $data);
 
@@ -73,7 +73,7 @@ final class Mailer
     /**
      * Send the visitor a copy of their submission.
      *
-     * @param WP_Post              $post Post.
+     * @param WP_Post $post Post.
      * @param array<string, mixed> $data Submitted data.
      */
     public function sendCopy(WP_Post $post, array $data): bool
@@ -81,8 +81,8 @@ final class Mailer
         /**
          * Filter whether visitors may request a copy of their submission.
          *
-         * @param bool    $allowed Default true.
-         * @param WP_Post $post    Post.
+         * @param bool $allowed Default true.
+         * @param WP_Post $post Post.
          */
         if (!apply_filters('hace_allow_send_copy', true, $post)) {
             return false;
@@ -139,7 +139,7 @@ final class Mailer
     /**
      * Header-safe "Name <email>".
      *
-     * @param string $name  Display name.
+     * @param string $name Display name.
      * @param string $email Address.
      */
     public function address(string $name, string $email): string

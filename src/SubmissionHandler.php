@@ -37,9 +37,9 @@ final class SubmissionHandler
     /**
      * Process a submission for a step.
      *
-     * @param int                  $post_id Post ID.
-     * @param string               $step    Step name.
-     * @param array<string, mixed> $input   Unslashed, prefixed form fields (hace_name, hace_email, ...).
+     * @param int $post_id Post ID.
+     * @param string $step Step name.
+     * @param array<string, mixed> $input Unslashed, prefixed form fields (hace_name, hace_email, ...).
      */
     public function handle(int $post_id, string $step, array $input): Result
     {
@@ -65,7 +65,7 @@ final class SubmissionHandler
          * Filter the step handlers. Each receives (WP_Post $post, array $data) and returns a Result.
          *
          * @param array<string, callable> $handlers Step name => handler.
-         * @param WP_Post                 $post     Post being unlocked.
+         * @param WP_Post $post Post being unlocked.
          */
         $handlers = (array) apply_filters('hace_step_handlers', ['details' => $this->handleDetails(...)], $post);
         $handler = $handlers[$step] ?? null;
@@ -84,7 +84,7 @@ final class SubmissionHandler
     /**
      * Default "details" step: validate, notify, unlock.
      *
-     * @param WP_Post              $post Post.
+     * @param WP_Post $post Post.
      * @param array<string, mixed> $data Normalized data.
      */
     public function handleDetails(WP_Post $post, array $data): Result
@@ -101,7 +101,7 @@ final class SubmissionHandler
     /**
      * Send notifications and unlock the post. Shared with extensions that add steps.
      *
-     * @param WP_Post              $post Post.
+     * @param WP_Post $post Post.
      * @param array<string, mixed> $data Normalized data (name, email, message, send_copy).
      */
     public function accept(WP_Post $post, array $data): Result
@@ -117,7 +117,7 @@ final class SubmissionHandler
         /**
          * Fires after a submission is accepted and the post unlocked.
          *
-         * @param WP_Post              $post Post.
+         * @param WP_Post $post Post.
          * @param array<string, mixed> $data Submitted data.
          */
         do_action('hace_submission_accepted', $post, $data);
@@ -160,7 +160,7 @@ final class SubmissionHandler
          * Filter validation errors for the details step.
          *
          * @param array<string, string> $errors Field id => message.
-         * @param array<string, mixed>  $data   Normalized data.
+         * @param array<string, mixed> $data Normalized data.
          */
         return (array) apply_filters('hace_validate_details', $errors, $data);
     }
@@ -176,7 +176,7 @@ final class SubmissionHandler
         /**
          * Filter whether to check that the email's domain can receive mail.
          *
-         * @param bool   $check Default true.
+         * @param bool $check Default true.
          * @param string $email Email address.
          */
         if (!apply_filters('hace_check_email_domain', true, $email)) {
@@ -219,33 +219,6 @@ final class SubmissionHandler
     }
 
     /**
-     * Look up MX records, falling back to A/AAAA (RFC 5321 implicit MX).
-     *
-     * @param string $domain ASCII domain.
-     * @return bool|null Whether records exist, or null when the lookup itself failed.
-     */
-    private function domainHasRecords(string $domain): ?bool
-    {
-        // Trailing dot: query the domain as-is, without the server's search domains.
-        $fqdn = $domain . '.';
-
-        foreach ([DNS_MX, DNS_A, DNS_AAAA] as $type) {
-            // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A failed lookup warns; false is handled below.
-            $records = @dns_get_record($fqdn, $type);
-
-            if ($records === false) {
-                return null;
-            }
-
-            if ($records !== []) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
      * Whether a post can receive submissions.
      *
      * @param WP_Post $post Post.
@@ -280,5 +253,32 @@ final class SubmissionHandler
             'key' => sanitize_text_field($get('key')),
             'submission' => sanitize_key($get('submission')),
         ];
+    }
+
+    /**
+     * Look up MX records, falling back to A/AAAA (RFC 5321 implicit MX).
+     *
+     * @param string $domain ASCII domain.
+     * @return bool|null Whether records exist, or null when the lookup itself failed.
+     */
+    private function domainHasRecords(string $domain): ?bool
+    {
+        // Trailing dot: query the domain as-is, without the server's search domains.
+        $fqdn = $domain . '.';
+
+        foreach ([DNS_MX, DNS_A, DNS_AAAA] as $type) {
+            // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A failed lookup warns; false is handled below.
+            $records = @dns_get_record($fqdn, $type);
+
+            if ($records === false) {
+                return null;
+            }
+
+            if ($records !== []) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

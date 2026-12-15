@@ -27,6 +27,16 @@ final class Settings
     public const string DEFAULT_CAPABILITY = 'activate_plugins';
 
     /**
+     * Earlier versions stored 'true'/'false' strings; newer ones store '1'.
+     *
+     * @param string $value Stored value.
+     */
+    public static function isTruthy(string $value): bool
+    {
+        return in_array(strtolower(trim($value)), ['1', 'true', 'on', 'yes'], true);
+    }
+
+    /**
      * Hook meta registration.
      */
     public function register(): void
@@ -150,7 +160,7 @@ final class Settings
      * Sanitize a raw value for a field.
      *
      * @param array<string, mixed> $field Field definition.
-     * @param mixed                $value Raw value.
+     * @param mixed $value Raw value.
      */
     public function sanitize(array $field, mixed $value): string
     {
@@ -165,32 +175,9 @@ final class Settings
     }
 
     /**
-     * Keep select values to known options, but never discard a valid capability
-     * saved by an earlier version.
-     *
-     * @param array<string, mixed> $field Field definition.
-     * @param string               $value Raw value.
-     */
-    private function sanitizeSelect(array $field, string $value): string
-    {
-        $value = sanitize_key($value);
-        $allowed = array_map('strval', array_values((array) ($field['options'] ?? [])));
-
-        if (in_array($value, $allowed, true)) {
-            return $value;
-        }
-
-        if ($field['key'] === self::META_CAPABILITY && $value !== '') {
-            return $value;
-        }
-
-        return (string) ($field['default'] ?? '');
-    }
-
-    /**
      * Raw meta value for a field id, falling back to its default.
      *
-     * @param int    $post_id  Post ID.
+     * @param int $post_id Post ID.
      * @param string $field_id Field id from fields().
      */
     public function get(int $post_id, string $field_id): string
@@ -219,7 +206,7 @@ final class Settings
     /**
      * Whether a checkbox-style field is on.
      *
-     * @param int    $post_id  Post ID.
+     * @param int $post_id Post ID.
      * @param string $field_id Field id.
      */
     public function isEnabled(int $post_id, string $field_id): bool
@@ -248,12 +235,25 @@ final class Settings
     }
 
     /**
-     * Earlier versions stored 'true'/'false' strings; newer ones store '1'.
+     * Keep select values to known options, but never discard a valid capability
+     * saved by an earlier version.
      *
-     * @param string $value Stored value.
+     * @param array<string, mixed> $field Field definition.
+     * @param string $value Raw value.
      */
-    public static function isTruthy(string $value): bool
+    private function sanitizeSelect(array $field, string $value): string
     {
-        return in_array(strtolower(trim($value)), ['1', 'true', 'on', 'yes'], true);
+        $value = sanitize_key($value);
+        $allowed = array_map('strval', array_values((array) ($field['options'] ?? [])));
+
+        if (in_array($value, $allowed, true)) {
+            return $value;
+        }
+
+        if ($field['key'] === self::META_CAPABILITY && $value !== '') {
+            return $value;
+        }
+
+        return (string) ($field['default'] ?? '');
     }
 }

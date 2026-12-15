@@ -23,7 +23,7 @@ final class Plugin
     public const string VERSION = '1.0.0';
     public const string HANDLE = 'hide-and-catch-email';
 
-    private static ?Plugin $instance = null;
+    private static ?self $instance = null;
 
     public readonly Settings $settings;
     public readonly Access $access;
@@ -77,6 +77,26 @@ final class Plugin
     }
 
     /**
+     * URL to a file inside the plugin.
+     *
+     * @param string $path Relative path.
+     */
+    public function url(string $path = ''): string
+    {
+        return plugins_url($path, $this->file);
+    }
+
+    /**
+     * Absolute path to a file inside the plugin.
+     *
+     * @param string $path Relative path.
+     */
+    public function path(string $path = ''): string
+    {
+        return plugin_dir_path($this->file) . ltrim($path, '/');
+    }
+
+    /**
      * Register every component's hooks.
      */
     private function register(): void
@@ -101,25 +121,5 @@ final class Plugin
          * @param Plugin $plugin The plugin instance.
          */
         do_action('hace_loaded', $this);
-    }
-
-    /**
-     * URL to a file inside the plugin.
-     *
-     * @param string $path Relative path.
-     */
-    public function url(string $path = ''): string
-    {
-        return plugins_url($path, $this->file);
-    }
-
-    /**
-     * Absolute path to a file inside the plugin.
-     *
-     * @param string $path Relative path.
-     */
-    public function path(string $path = ''): string
-    {
-        return plugin_dir_path($this->file) . ltrim($path, '/');
     }
 }

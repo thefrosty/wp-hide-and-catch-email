@@ -39,6 +39,22 @@ final class Gate
     }
 
     /**
+     * Build an escaped HTML attribute string.
+     *
+     * @param array<string, string> $attributes Name => value.
+     */
+    public static function attributes(array $attributes): string
+    {
+        $parts = [];
+
+        foreach ($attributes as $name => $value) {
+            $parts[] = sprintf('%s="%s"', esc_attr($name), esc_attr($value));
+        }
+
+        return implode(' ', $parts);
+    }
+
+    /**
      * Whether a post contains any gate.
      *
      * @param WP_Post $post Post.
@@ -50,8 +66,8 @@ final class Gate
         /**
          * Filter whether a post contains gated content.
          *
-         * @param bool    $gated Whether the post is gated.
-         * @param WP_Post $post  Post.
+         * @param bool $gated Whether the post is gated.
+         * @param WP_Post $post Post.
          */
         return (bool) apply_filters('hace_is_gated_post', $gated, $post);
     }
@@ -59,10 +75,10 @@ final class Gate
     /**
      * Render a gate.
      *
-     * @param int                  $post_id Post the gate belongs to.
-     * @param string               $content Rendered content being protected.
-     * @param string               $context 'post', or in Pro 'block'.
-     * @param array<string, mixed> $args    Optional: intro (string), wrapper_attributes (callable(array): string).
+     * @param int $post_id Post the gate belongs to.
+     * @param string $content Rendered content being protected.
+     * @param string $context 'post', or in Pro 'block'.
+     * @param array<string, mixed> $args Optional: intro (string), wrapper_attributes (callable(array): string).
      */
     public function render(int $post_id, string $content, string $context = 'post', array $args = []): string
     {
@@ -76,9 +92,9 @@ final class Gate
             /**
              * Filter HTML shown before unlocked content.
              *
-             * @param string $prefix  HTML. Default ''.
-             * @param int    $post_id Post ID.
-             * @param string $name    Name the visitor entered.
+             * @param string $prefix HTML. Default ''.
+             * @param int $post_id Post ID.
+             * @param string $name Name the visitor entered.
              * @param string $context Gate context.
              */
             $prefix = (string) apply_filters('hace_unlocked_prefix', '', $post_id, $this->plugin->access->visitorName($post_id), $context);
@@ -90,12 +106,30 @@ final class Gate
     }
 
     /**
+     * Notice shown to users who skip the form.
+     */
+    public function notice(): string
+    {
+        $html = sprintf(
+            '<p class="hace-notice">%s</p>',
+            esc_html__('Note: this content is hidden from public view. Visitors see an email form instead.', 'hide-and-catch-email')
+        );
+
+        /**
+         * Filter the notice shown to users who skip the form. Return '' to hide it.
+         *
+         * @param string $html Notice HTML.
+         */
+        return (string) apply_filters('hace_bypass_notice', $html);
+    }
+
+    /**
      * Locked markup: intro text and form.
      *
-     * @param int                  $post_id Post ID.
-     * @param string               $gate_id Gate id.
-     * @param string               $context Gate context.
-     * @param array<string, mixed> $args    Render args.
+     * @param int $post_id Post ID.
+     * @param string $gate_id Gate id.
+     * @param string $context Gate context.
+     * @param array<string, mixed> $args Render args.
      */
     private function renderLocked(int $post_id, string $gate_id, string $context, array $args): string
     {
@@ -120,24 +154,6 @@ final class Gate
     }
 
     /**
-     * Notice shown to users who skip the form.
-     */
-    public function notice(): string
-    {
-        $html = sprintf(
-            '<p class="hace-notice">%s</p>',
-            esc_html__('Note: this content is hidden from public view. Visitors see an email form instead.', 'hide-and-catch-email')
-        );
-
-        /**
-         * Filter the notice shown to users who skip the form. Return '' to hide it.
-         *
-         * @param string $html Notice HTML.
-         */
-        return (string) apply_filters('hace_bypass_notice', $html);
-    }
-
-    /**
      * Wrap unlocked content in marker comments.
      *
      * @param string $gate_id Gate id.
@@ -158,21 +174,5 @@ final class Gate
         $this->counters[$post_id] = ($this->counters[$post_id] ?? 0) + 1;
 
         return $post_id . '-' . $this->counters[$post_id];
-    }
-
-    /**
-     * Build an escaped HTML attribute string.
-     *
-     * @param array<string, string> $attributes Name => value.
-     */
-    public static function attributes(array $attributes): string
-    {
-        $parts = [];
-
-        foreach ($attributes as $name => $value) {
-            $parts[] = sprintf('%s="%s"', esc_attr($name), esc_attr($value));
-        }
-
-        return implode(' ', $parts);
     }
 }

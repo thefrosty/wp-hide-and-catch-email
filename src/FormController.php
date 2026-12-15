@@ -80,7 +80,7 @@ final class FormController
      * Field errors and values only go to the gate that was submitted; a new step
      * applies to every gate on the post.
      *
-     * @param int    $post_id Post ID.
+     * @param int $post_id Post ID.
      * @param string $gate_id Gate id.
      */
     public function resultFor(int $post_id, string $gate_id): ?Result

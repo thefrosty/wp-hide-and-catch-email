@@ -18,11 +18,11 @@ final readonly class Result
 {
 
     /**
-     * @param ResultStatus          $status  Outcome.
-     * @param string                $message Message for the visitor.
-     * @param array<string, string> $errors  Field id => error message.
-     * @param string                $step    Form step to show next (or re-show on error).
-     * @param array<string, mixed>  $values  Values to refill the form with.
+     * @param ResultStatus $status Outcome.
+     * @param string $message Message for the visitor.
+     * @param array<string, string> $errors Field id => error message.
+     * @param string $step Form step to show next (or re-show on error).
+     * @param array<string, mixed> $values Values to refill the form with.
      */
     public function __construct(
         public ResultStatus $status,
@@ -34,10 +34,10 @@ final readonly class Result
     }
 
     /**
-     * @param string                $message Message.
-     * @param array<string, string> $errors  Field errors.
-     * @param array<string, mixed>  $values  Values to refill.
-     * @param string                $step    Step to re-show.
+     * @param string $message Message.
+     * @param array<string, string> $errors Field errors.
+     * @param array<string, mixed> $values Values to refill.
+     * @param string $step Step to re-show.
      */
     public static function error(string $message, array $errors = [], array $values = [], string $step = ''): self
     {
@@ -45,9 +45,9 @@ final readonly class Result
     }
 
     /**
-     * @param string               $step    Next step.
-     * @param string               $message Message.
-     * @param array<string, mixed> $values  Values for the next step.
+     * @param string $step Next step.
+     * @param string $message Message.
+     * @param array<string, mixed> $values Values for the next step.
      */
     public static function step(string $step, string $message = '', array $values = []): self
     {
