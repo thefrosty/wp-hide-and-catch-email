@@ -3,7 +3,7 @@
  * Plugin Name: Hide & Catch Email
  * Plugin URI: https://austin.passy.co/wordpress-plugins/hide-and-catch-email
  * Description: Hide a post's content behind a simple email-capture form. Enable it per post in the "Hide &amp; Catch Email" box.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 6.7
  * Requires PHP: 8.3
  * Author: Austin Passy
