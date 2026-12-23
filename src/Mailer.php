@@ -123,7 +123,7 @@ final class Mailer
      */
     public function siteName(): string
     {
-        return wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES);
+        return html_entity_decode((string) get_bloginfo('name'), ENT_QUOTES | ENT_HTML5, (string) get_bloginfo('charset'));
     }
 
     /**
@@ -133,7 +133,7 @@ final class Mailer
      */
     public function title(WP_Post $post): string
     {
-        return wp_specialchars_decode(get_the_title($post), ENT_QUOTES);
+        return html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, (string) get_bloginfo('charset'));
     }
 
     /**
