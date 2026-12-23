@@ -20,7 +20,7 @@ defined('ABSPATH') || exit;
 final class Plugin
 {
 
-    public const string VERSION = '1.0.0';
+    public const string VERSION = '1.0.1';
     public const string HANDLE = 'hide-and-catch-email';
 
     private static ?self $instance = null;
